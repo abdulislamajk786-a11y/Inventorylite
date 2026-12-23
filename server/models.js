@@ -1,0 +1,17 @@
+import mongoose from 'mongoose';
+const {Schema,model}=mongoose;
+const opts={timestamps:true};
+const tenantSchema=new Schema({name:{type:String,required:true},owner:{type:Schema.Types.ObjectId,ref:'User'},status:{type:String,enum:['active','suspended'],default:'active'},plan:{type:String,default:'Free'}},opts);
+const userSchema=new Schema({name:{type:String,required:true},email:{type:String,required:true,unique:true,lowercase:true},password:{type:String,required:true},role:{type:String,enum:['Owner','Manager','Staff','Viewer','SuperAdmin'],default:'Owner'},tenant:{type:Schema.Types.ObjectId,ref:'Tenant',default:null}},opts);
+const itemSchema=new Schema({tenant:{type:Schema.Types.ObjectId,ref:'Tenant',required:true,index:true},name:{type:String,required:true},sku:{type:String,required:true},category:{type:String,default:''},quantity:{type:Number,default:0,min:0},lowStockThreshold:{type:Number,default:5,min:0},archived:{type:Boolean,default:false}},opts);
+itemSchema.index({tenant:1,sku:1},{unique:true});
+const moveSchema=new Schema({tenant:{type:Schema.Types.ObjectId,ref:'Tenant',required:true,index:true},item:{type:Schema.Types.ObjectId,ref:'Item',required:true},type:{type:String,enum:['IN','OUT','RETURN','ADJUSTMENT'],required:true},quantity:{type:Number,required:true,min:1},before:{type:Number,required:true},after:{type:Number,required:true},reason:{type:String,default:''},idempotencyKey:{type:String,required:true}},opts);
+moveSchema.index({tenant:1,idempotencyKey:1},{unique:true});
+const alertSchema=new Schema({tenant:{type:Schema.Types.ObjectId,ref:'Tenant',required:true,index:true},item:{type:Schema.Types.ObjectId,ref:'Item'},message:String,status:{type:String,enum:['active','recovered'],default:'active'}},opts);
+const auditSchema=new Schema({actor:{type:Schema.Types.ObjectId,ref:'User'},tenant:{type:Schema.Types.ObjectId,ref:'Tenant'},action:String,target:String,reason:String},opts);
+export const Tenant=model('Tenant',tenantSchema);
+export const User=model('User',userSchema);
+export const Item=model('Item',itemSchema);
+export const Movement=model('Movement',moveSchema);
+export const Alert=model('Alert',alertSchema);
+export const Audit=model('Audit',auditSchema);
