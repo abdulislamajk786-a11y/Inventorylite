@@ -38,3 +38,4 @@ Run `npm run build`, then `npm start`. Express serves the React build and `/api`
 - Default temporary password for an invited team member is `Welcome123` if no password is entered. Change it after first sign-in; production should use one-time invitation links.
 - Add validation, rate limiting, secure cookie/session strategy, tests, and HTTPS before deployment.
 Student: Abdul Islam - Roll No: 30
+Technologies: React, Node.js, MongoDB
